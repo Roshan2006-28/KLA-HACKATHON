@@ -8,11 +8,11 @@ class Hexagonal:
         self.dx=1.5*self.a
         self.dy=SQRT3*self.a
         self.half_dy=0.5*self.dy
-    def grid_to_cen(self,col,row):
+    def hexa(self,col,row):
         cx=col*self.dx
         cy=row*self.dy+(self.half_dy if (col & 1) else 0.0)
         return cx, cy
-    def hex_inter_rect(self,cx,cy,rx1,ry1,rx2,ry2):
+    def rect(self,cx,cy,rx1,ry1,rx2,ry2):
         a = self.a
         half_h = self.half_dy
         if cx+a<=rx1 or cx - a >= rx2 or cy + half_h <= ry1 or cy - half_h >= ry2:
@@ -30,7 +30,7 @@ class Hexagonal:
             return False
         return True
 
-    def sol_care_areas(self, care_areas):
+    def care_areas(self, care_areas):
         selected_hexes = set()
         a = self.a
         for rect in care_areas:
@@ -48,13 +48,13 @@ class Hexagonal:
                 for row in range(row_min, row_max+1):
                     if (col, row) in selected_hexes:
                         continue
-                    cx, cy = self.grid_to_cen(col,row)
-                    if self.hex_inter_rect(cx, cy, rx1, ry1, rx2, ry2):
+                    cx, cy = self.hexa(col,row)
+                    if self.rect(cx, cy, rx1, ry1, rx2, ry2):
                         selected_hexes.add((col, row))
 
-        result=[]
+        result =[]
         for col, row in sorted(selected_hexes):
-            cx, cy = self.grid_to_cen(col, row)
+            cx, cy = self.hexa(col, row)
             result.append([round(cx, 6), round(cy, 6)])
         return result
 
@@ -62,7 +62,7 @@ def solve_all(testcases):
     outputs = []
     for case in testcases:
         solver = Hexagonal(side=case["side"])
-        shots = solver.sol_care_areas(case["care_areas"])
+        shots = solver.care_areas(case["care_areas"])
         outputs.append(shots)
     return outputs
 
